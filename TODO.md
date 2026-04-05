@@ -19,11 +19,11 @@
 
 ## Sprint 1 – Base de données & Architecture
 
-- [ ] Concevoir le schéma MCD / MLD
-- [ ] Créer les migrations : `users`, `roles`, `stages`, `offres`, `documents`
+- [x] Concevoir le schéma MCD / MLD
+- [x] Créer les migrations : `users`, `roles`, `stages`, `offres`, `documents`
 - [ ] Créer les seeders avec données de test
 - [ ] Mettre en place le système de rôles (admin, étudiant, tuteur, entreprise, jury)
-- [ ] Configurer la connexion BDD dans `.env`
+- [x] Configurer la connexion BDD dans `.env`
 
 ---
 
@@ -41,7 +41,7 @@
 ## Sprint 3 – Espace Administrateur
 
 - [ ] Dashboard admin (statistiques, flux de requêtes)
-- [ ] Gestion des utilisateurs (CRUD)
+- [x] Gestion des utilisateurs (CRUD)
 - [ ] Validation des formations / filières demandées
 - [ ] Gestion des offres de stage
 - [ ] Notifications périodiques des requêtes étudiantes
