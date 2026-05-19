@@ -185,13 +185,24 @@ export default function AdminIndexUser({ users, admins, students, entreprises, t
                                 <Td>{stu.utilisateur.id}</Td>
                                 <Td>{stu.utilisateur.nom} {stu.utilisateur.prenom}</Td>
                                 <Td>{stu.utilisateur.email}</Td>
-                                <Td>{field('filiere', 'Filière', editingId === stu.utilisateur.id, stu.filiere?.filiere)}</Td>
+                                <Td>
+                                    {editingId === stu.utilisateur.id ? (
+                                        <select
+                                            value={editData.filiere_id ?? ''}
+                                            onChange={e => setEditData(d => ({ ...d, filiere_id: Number(e.target.value) }))}
+                                            className="border border-gray-300 rounded px-2 py-1 text-sm"
+                                        >
+                                            <option value="">—</option>
+                                            {filieres?.map(f => <option key={f.id} value={f.id}>{f.filiere}</option>)}
+                                        </select>
+                                    ) : stu.filiere?.filiere}
+                                </Td>
                                 <Td>{field('niveau_etud', 'Niveau', editingId === stu.utilisateur.id, stu.niveau_etud)}</Td>
                                 <Td><StatusBadge active={stu.utilisateur.est_active} /></Td>
                                 <Td>
                                     <ActionButtons
                                         isEditing={editingId === stu.utilisateur.id}
-                                        onEdit={() => startEdit(stu, ['filiere', 'niveau_etud'])}
+                                        onEdit={() => startEdit(stu, ['filiere_id', 'niveau_etud'])}
                                         onSave={save}
                                         onCancel={() => setEditingId(null)}
                                         onToggle={() => toggleActive(stu.utilisateur.id)}

@@ -31,6 +31,7 @@ class AdminUserController extends Controller
             'students'    => $students,
             'tutors'      => $tutors,
             'entreprises' => $entreprises,
+            'filieres'    => Filiere::orderBy('filiere')->get(),
             'count'       => Utilisateur::count(),
         ]);
     }
@@ -53,8 +54,8 @@ class AdminUserController extends Controller
             'prenom'            => 'nullable|string|max:15',
             'email'             => 'required|string|max:42|unique:utilisateurs',
             'role'              => 'required|string|in:A,T,E,S',
-            'filiere_id'        => 'required_if:role,S|nullable|integer|exists:filieres,id',
-            'niveau_etud'       => 'required_if:role,S|nullable|integer|min:1',
+            'filiere_id'        => 'exclude_unless:role,S|required|integer|exists:filieres,id',
+            'niveau_etud'       => 'exclude_unless:role,S|required|integer|min:1',
             'secteurs_ids'      => 'required_if:role,T|array',
             'secteurs_ids.*'    => 'integer|exists:secteurs,id',
             'filiere_id_tuteur' => 'nullable|integer|exists:filieres,id',
@@ -127,20 +128,23 @@ class AdminUserController extends Controller
         match ($request->role) {
             'E' => (function () use ($request, $id, $secteursIds) {
                 $entreprise = Entreprise::where('utilisateur_id', $id)->firstOrFail();
-                $entreprise->update(['addresse' => $request->addresse]);
+                if ($request->filled('addresse')) $entreprise->update(['addresse' => $request->addresse]);
                 $entreprise->secteurs()->sync($secteursIds);
                 $filiereIds = Secteur::whereIn('id', $secteursIds)->pluck('filiere_id')->unique()->toArray();
                 $entreprise->filieres()->sync($filiereIds);
             })(),
             'T' => (function () use ($request, $id, $secteursIds) {
                 $tuteur = Tuteur::where('utilisateur_id', $id)->firstOrFail();
-                $tuteur->update(['filiere_id' => $request->filiere_id]);
+                if ($request->filled('filiere_id')) $tuteur->update(['filiere_id' => $request->filiere_id]);
                 $tuteur->secteurs()->sync($secteursIds);
             })(),
-            'S' => Etudiant::where('utilisateur_id', $id)->update([
-                'filiere_id'  => $request->filiere_id,
-                'niveau_etud' => $request->niveau_etud,
-            ]),
+            'S' => (function () use ($request, $id) {
+                $data = array_filter([
+                    'filiere_id'  => $request->filled('filiere_id') ? $request->filiere_id : null,
+                    'niveau_etud' => $request->filled('niveau_etud') ? $request->niveau_etud : null,
+                ], fn($v) => $v !== null);
+                if ($data) Etudiant::where('utilisateur_id', $id)->update($data);
+            })(),
             default => null,
         };
 
